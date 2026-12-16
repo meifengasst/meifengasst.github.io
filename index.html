@@ -482,6 +482,12 @@
         /* 遮罩層 (年節公告) */
         #holiday-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.75); z-index: 10005; display: none; justify-content: center; align-items: center; backdrop-filter: blur(4px); }
         #holiday-modal-box { position: relative; width: 90%; max-width: 650px; animation: popIn 0.3s ease-out; }
+        #holiday-modal-box { display: flex; flex-direction: column; align-items: center; }
+        .holiday-img.cny-poster { width: auto; max-width: 100%; max-height: calc(100vh - 130px); }
+        .cny-poster-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+        .cny-call-btn, .cny-close-btn { font-family: inherit; font-size: 1rem; font-weight: bold; padding: 10px 18px; border-radius: 30px; cursor: pointer; text-decoration: none; }
+        .cny-call-btn { background: #D4AF37; color: #8E1E20; border: 2px solid #FFD700; }
+        .cny-close-btn { background: rgba(255,255,255,0.9); color: #8E1E20; border: 2px solid #D4AF37; }
         .holiday-img { width: 100%; height: auto; display: block; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
         .holiday-close-btn { position: absolute; top: -15px; right: -15px; width: 38px; height: 38px; background: #8E1E20; color: white; border: 2px solid white; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 24px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.3); z-index: 2; transition: 0.2s; }
         .holiday-close-btn:hover { background: #d63031; transform: scale(1.1); }
@@ -974,6 +980,7 @@
                     <div style="margin-top: 5px; color: #333;">
                         下單後三日內可寄出，恕不指定收貨時段。
                     </div>
+                    <div id="cnyShipNotice" style="display:none; margin-top:8px; background:#fff0f0; padding:8px 10px; border-radius:8px; border-left:4px solid #d63031; color:#8E1E20; font-weight:bold; line-height:1.5;"></div>
                 </div>
                 <div class="notice-item">
                     <span class="notice-title">❄️ 包裝方式</span>
@@ -1122,7 +1129,11 @@
     <div id="holiday-modal-overlay">
         <div id="holiday-modal-box">
             <div class="holiday-close-btn" onclick="closeHolidayModal()">×</div>
-            <img data-src="holiday.webp" class="holiday-img" alt="新春公休公告">
+            <img data-src="cny2027.webp" class="holiday-img cny-poster" alt="美鳳的家 2027 三羊獻瑞福滿團圓宴">
+            <div class="cny-poster-actions">
+                <a href="tel:037833931" class="cny-call-btn">📞 撥打訂位專線 037-833931</a>
+                <button type="button" class="cny-close-btn" onclick="closeHolidayModal()">繼續逛網站 ➔</button>
+            </div>
         </div>
     </div>
 
@@ -1136,13 +1147,13 @@
         // 內建商品清單：後台「商品」工作表讀不到時使用
         let products = [
             // 🧨 春節限定先隱藏：明年過年只要把最前面的 // 刪除，就會自動重新上架囉！
-          //{ id: 38, name: "幸福團圓 3800 桌菜組 (約6人份)", price: 3800, category: "桌菜類", image: "3800.webp" },
+            { id: 38, name: "幸福團圓 3800 桌菜組 (約6人份)", price: 3800, category: "桌菜類", image: "3800.webp" },
            // 這是平常也有賣的 5500，保留不動它：
             { id: 40, name: "經典傳承 5500 桌菜組 (約10人份)", price: 5500, category: "桌菜類", image: "5500.webp" },
            // 🧨 春節限定先隱藏：
-         // { id: 37, name: "富貴吉祥 6600 桌菜組 (約10人份)", price: 6600, category: "桌菜類", image: "6600.webp" },
+            { id: 37, name: "富貴吉祥 6600 桌菜組 (約10人份)", price: 6600, category: "桌菜類", image: "6600.webp" },
             { id: 1, name: "櫻花蝦米糕", price: 450, category: "飯類", image: "rice.webp" },
-            { id: 2, name: "客家豬腳", price: 880, category: "肉類", image: "pork.webp" },
+            { id: 2, name: "客家豬腳", price: 780, category: "肉類", image: "pork.webp" },
             { id: 3, name: "虎皮蹄膀", price: 750, category: "肉類", image: "meat2.webp" },
             { id: 4, name: "虎皮圓蹄", price: 650, category: "肉類", image: "meat1.webp" },
             { id: 5, name: "梅干扣肉", price: 500, category: "肉類", image: "meat3.webp" },
@@ -1158,7 +1169,7 @@
             { id: 15, name: "放養文昌鹹水母雞 (半)", price: 600, category: "肉類", image: "chk.webp" },
             { id: 16, name: "放養公雞 (全)", price: 1200, category: "肉類", image: "chk1.webp" },
             { id: 17, name: "四神豬肚湯", price: 680, category: "湯類", image: "soup1.webp" },
-            { id: 18, name: "客家酸菜排骨鴨湯", price: 580, category: "湯類", image: "soup4.webp" },
+            { id: 18, name: "客家酸菜排骨雞湯", price: 580, category: "湯類", image: "soup4.webp" },
             { id: 19, name: "香濃老菜脯排骨雞湯", price: 580, category: "湯類", image: "soup5.webp" },
             { id: 20, name: "御品佛跳牆", price: 900, category: "湯類", image: "soup2.webp" },
             { id: 21, name: "天麻人蔘烏骨雞湯", price: 900, category: "湯類", image: "soup3.webp" },
@@ -1184,8 +1195,29 @@
 
         let cart = [];
         // 運費與促銷規則：後台「設定」工作表讀得到時會自動更新
-        let shopSettings = { ship711Fee: 100, ship711Free: 2000, cod711Limit: 2000, shipCatFee: 200, shipCatFree: 3000, promoSetSize: 6, promoDiscount: 240 };
-        const PRODUCT_CACHE_KEY = 'meifeng_catalog_v1';
+        let shopSettings = { ship711Fee: 100, ship711Free: 2000, cod711Limit: 2000, shipCatFee: 200, shipCatFree: 3000, promoSetSize: 6, promoDiscount: 240, lastDeliveryDate: '2027-01-26', resumeDeliveryDate: '' };
+        const PRODUCT_CACHE_KEY = 'meifeng_catalog_v2';
+
+        // 年前宅配截止：回傳錯誤訊息或空字串（到店自取不受限）
+        function fmtMD(d) { return Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10)); }
+        function deliveryDateError(date) {
+            const last = shopSettings.lastDeliveryDate, resume = shopSettings.resumeDeliveryDate;
+            if (!last || !date || date <= last) return '';
+            if (resume && date >= resume) return '';
+            return `過年期間宅配最後到貨日是 ${fmtMD(last)}` + (resume ? `，${fmtMD(resume)} 起恢復` : '，恢復日期另行公告') +
+                   `。請改選 ${fmtMD(last)} 以前的日期，或改成到店自取。`;
+        }
+        function updateDeliveryNotice() {
+            const el = document.getElementById('cnyShipNotice');
+            if (!el) return;
+            const last = shopSettings.lastDeliveryDate;
+            const today = new Date().toISOString().slice(0, 10);
+            if (last && today <= last) {
+                el.style.display = 'block';
+                el.innerHTML = `🧧 過年前宅配／7-11 <b>最後到貨日 ${fmtMD(last)}</b>，之後暫停寄送` +
+                    (shopSettings.resumeDeliveryDate ? `，${fmtMD(shopSettings.resumeDeliveryDate)} 起恢復。` : '，恢復日期另行公告。') + '到店自取不受影響。';
+            } else { el.style.display = 'none'; }
+        }
 
         // 讓購物車的品名與價格跟目前商品清單同步，已下架商品自動移除
         function syncCartWithProducts() {
@@ -1203,6 +1235,7 @@
             if (!data || !Array.isArray(data.products) || data.products.length === 0) return false;
             products = data.products;
             if (data.settings) shopSettings = { ...shopSettings, ...data.settings };
+            updateDeliveryNotice(); updateDateLimit();
             const activeBtn = document.querySelector('.cat-btn.active');
             renderProducts(activeBtn ? activeBtn.innerText : '全部');
             syncCartWithProducts();
@@ -1247,6 +1280,21 @@
             updateAddressInput(); 
             updatePaymentInput();
 
+            // 🧧 2027 春節團圓宴海報（顯示到 2027/2/8），關閉後再顯示內用公告
+            let posterSeen = false;
+            try { posterSeen = sessionStorage.getItem('cny2027_seen') === '1'; } catch (e) {}
+            if (new Date() < new Date('2027-02-09T00:00:00+08:00') && !posterSeen) {
+                try { sessionStorage.setItem('cny2027_seen', '1'); } catch (e) {}
+                pendingDineInNotice = true;
+                openHolidayModal();
+            } else {
+                showDineInNotice();
+            }
+            updateDeliveryNotice();
+        });
+
+        let pendingDineInNotice = false;
+        function showDineInNotice() {
             // 🔥 彈出內用公告視窗
             Swal.fire({
                 title: '📢 內用公告',
@@ -1260,6 +1308,12 @@
                                 <li>130cm 以上：$550/人</li>
                             </ul>
                             <span style="color: #8E1E20;">※ 平日/假日<非農曆春節>以上皆不收服務費</span>
+                        </div>
+                        <div style="border-top: 1px dashed #ccc; margin: 8px 0;"></div>
+                        <div style="margin-bottom: 10px;">
+                            <span style="color: #8E1E20; font-size: 1.1em;">🧧 2027 春節團圓宴</span><br>
+                            除夕 2/5 晚餐、初二 2/7、初三 2/8 中晚餐<br>
+                            <span style="color: #d63031;">內用每人 $780，另收 10% 服務費</span>
                         </div>
                         <div style="border-top: 1px dashed #ccc; margin: 8px 0;"></div>
                         <div style="margin-bottom: 10px;">
@@ -1281,7 +1335,7 @@
                 background: '#fff',
                 backdrop: `rgba(0,0,0,0.6)`
             });
-        });
+        }
 
         // 網頁其他內容載完後再載入 YouTube，首頁會更快出現
         window.addEventListener('load', function() {
@@ -1323,7 +1377,15 @@
             if (delivery === '7-11冷凍店到店') { addrContainer.style.display = 'block'; addrLabel.innerText = '7-11 店名/店號 (必填)'; addrInput.placeholder = '請輸入 7-11 門市名稱或店號'; }
             else if (delivery === '黑貓宅配') { addrContainer.style.display = 'block'; addrLabel.innerText = '收貨地址 (宅配請務必填寫)'; addrInput.placeholder = '請填寫完整的收件地址'; }
             else if (delivery === '到店自取') { addrContainer.style.display = 'none'; addrInput.value = '親自取貨'; }
+            updateDateLimit();
             calculateFinalTotal();
+        }
+
+        // 宅配時，日期選單最多只能選到年前最後到貨日（到店自取不限）
+        function updateDateLimit() {
+            const delivery = document.getElementById('custDelivery').value;
+            const dateEl = document.getElementById('custDate');
+            if (dateEl) dateEl.max = (delivery !== '到店自取' && shopSettings.lastDeliveryDate && !shopSettings.resumeDeliveryDate) ? shopSettings.lastDeliveryDate : '';
         }
 
         function calculateFinalTotal() {
@@ -1613,6 +1675,12 @@ let total = 0; let count = 0;
                 Swal.fire({ icon: 'error', title: '手機號碼格式錯誤', text: '請輸入正確的台灣手機號碼 (例如 0912345678)', confirmButtonColor: '#8E1E20' }); markError(mobileEl);
             }
             if (!dateEl.value) markError(dateEl);
+            const shipDateErr = delivery !== '到店自取' ? deliveryDateError(dateEl.value) : '';
+            if (shipDateErr) {
+                markError(dateEl);
+                Swal.fire({ icon: 'info', title: '過年宅配時間提醒', text: shipDateErr, confirmButtonColor: '#8E1E20' });
+                return;
+            }
             if (delivery !== '到店自取') { if (!addressEl.value.trim()) markError(addressEl); }
             if (payment === '匯款' || payment === '台灣Pay') { if (!last5El.value.trim()) markError(last5El); }
             if (!isValid) return;
@@ -1724,6 +1792,7 @@ let orderDetails = "🛒 購買清單：\n";
         function closeHolidayModal() { 
             const modal = document.getElementById('holiday-modal-overlay');
             if(modal) modal.style.display = 'none'; 
+            if (pendingDineInNotice) { pendingDineInNotice = false; showDineInNotice(); }
         }
     </script>
 </body>
