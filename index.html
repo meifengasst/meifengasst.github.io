@@ -481,9 +481,9 @@
         
         /* 遮罩層 (年節公告) */
         #holiday-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.75); z-index: 10005; display: none; justify-content: center; align-items: center; backdrop-filter: blur(4px); }
-        #holiday-modal-box { position: relative; width: 90%; max-width: 650px; animation: popIn 0.3s ease-out; }
+        #holiday-modal-box { position: relative; width: 90%; max-width: 650px; animation: popIn 0.3s ease-out; max-height: 100%; }
         #holiday-modal-box { display: flex; flex-direction: column; align-items: center; }
-        .holiday-img.cny-poster { width: auto; max-width: 100%; max-height: calc(100vh - 130px); }
+        .holiday-img.cny-poster { width: auto; max-width: 100%; max-height: calc(var(--vvh, 100vh) - 130px); }
         .cny-poster-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
         .type-badge { display: inline-block; font-size: 0.8em; font-weight: 900; padding: 2px 10px; margin-right: 8px; border-radius: 6px; vertical-align: middle; letter-spacing: 2px; color: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
         .type-cold { background: linear-gradient(135deg, #1E88E5, #0D47A1); border: 2px solid #90CAF9; }
@@ -1793,11 +1793,39 @@ let orderDetails = "🛒 購買清單：\n";
             //setTimeout(openHolidayModal, 600);
         //});
 
+        // 📱 手機（特別是 Facebook／LINE 內建瀏覽器）頁面比螢幕寬時，彈出視窗要對齊「看得到的範圍」，才不會跑到畫面外
+        function fitToVisibleArea(el) {
+            const vv = window.visualViewport;
+            if (!el || !vv || !document.body.contains(el)) return;
+            const wider = document.documentElement.scrollWidth > vv.width + 5 || Math.abs(vv.scale - 1) > 0.01;
+            const set = (k, v) => { if (el.style.getPropertyValue(k) !== v) el.style.setProperty(k, v); };
+            if (!wider) { ['left','top','width','height','right','bottom','--vvh'].forEach(k => { if (el.style.getPropertyValue(k)) el.style.removeProperty(k); }); return; }
+            set('--vvh', vv.height + 'px');
+            set('left', vv.offsetLeft + 'px'); set('top', vv.offsetTop + 'px');
+            set('right', 'auto'); set('bottom', 'auto');
+            set('width', vv.width + 'px'); set('height', vv.height + 'px');
+        }
+        function refitPopups() {
+            const o = document.getElementById('holiday-modal-overlay');
+            if (o && o.style.display === 'flex') fitToVisibleArea(o);
+            document.querySelectorAll('.swal2-container, .modal').forEach(el => { if (getComputedStyle(el).display !== 'none') fitToVisibleArea(el); });
+        }
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', refitPopups);
+            window.visualViewport.addEventListener('scroll', refitPopups);
+        }
+        let refitPending = false;
+        new MutationObserver(() => { if (refitPending) return; refitPending = true; requestAnimationFrame(() => { refitPending = false; refitPopups(); }); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+
         function openHolidayModal() {
             const img = document.querySelector('#holiday-modal-overlay img[data-src]');
             if (img && !img.src) img.src = img.dataset.src;
-            document.getElementById('holiday-modal-overlay').style.display = 'flex';
+            const o = document.getElementById('holiday-modal-overlay');
+            o.style.display = 'flex';
+            fitToVisibleArea(o);
         }
+        // 點海報外面的暗色區域也能關閉，避免卡住
+        document.getElementById('holiday-modal-overlay').addEventListener('click', function (e) { if (e.target === this) closeHolidayModal(); });
         
         function closeHolidayModal() { 
             const modal = document.getElementById('holiday-modal-overlay');
