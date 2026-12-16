@@ -479,6 +479,32 @@
             body { padding: 10px 15px 100px 15px; }
         }
         
+        /* 📱 手機版頂部：改成直式排列，不再比螢幕寬（避免客人滑到旁邊找不到選單） */
+        @media (max-width: 1024px) {
+            html, body { max-width: 100%; overflow-x: hidden; }
+            header { margin: 5px auto 15px auto; }
+            .header-main-container { flex-wrap: wrap; justify-content: center; height: auto; gap: 12px; width: 100%; margin-bottom: 10px; }
+            .center-content-section { order: -1; flex: 0 0 100%; width: 100%; gap: 10px; }
+            .banner-frame { max-width: 520px; }
+            .side-badges { gap: 10px; }
+            .badge-item { width: 64px; height: 64px; border-width: 2px; }
+            .badge-item span { font-size: 0.85rem; }
+            .transparent-img-box { display: none !important; }
+            .side-media-group { flex: 1 1 calc(50% - 6px); min-width: 0; height: 230px; gap: 0; }
+            .side-media-group .media-box { flex: 1 1 auto !important; width: 100% !important; height: 100%; }
+            .media-label { font-size: 0.8rem; padding: 4px 0; }
+            /* 手機上先看到商品，再看到點餐單，店家資訊放最後 */
+            .product-list { order: 1; }
+            .cart-section { order: 2; }
+            .left-column { order: 3; }
+        }
+        @media (max-width: 480px) {
+            .center-content-section { gap: 6px; }
+            .badge-item { width: 52px; height: 52px; }
+            .badge-item span { font-size: 0.72rem; }
+            .side-media-group { height: 190px; }
+        }
+
         /* 遮罩層 (年節公告) */
         #holiday-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.75); z-index: 10005; display: none; justify-content: center; align-items: center; backdrop-filter: blur(4px); }
         #holiday-modal-box { position: relative; width: 90%; max-width: 650px; animation: popIn 0.3s ease-out; max-height: 100%; }
