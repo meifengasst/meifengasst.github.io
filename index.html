@@ -1518,7 +1518,7 @@ if (filterCat === '全部') {
                 }
 
                 // 注意：這裡的 ${product.name} 改成了 ${displayName}
-                div.innerHTML = `<div class="product-img-box" onclick="openImageModal('${product.image}')" title="點擊放大"><img src="${product.image}" alt="${product.name}" loading="lazy" onerror="this.onerror=null; this.style.visibility='hidden'"></div><div class="card-content"><div><span class="product-cat">${product.category}</span><div class="product-name">${displayName}</div></div><div><div style="display:flex; align-items:center; margin-bottom:15px;"><div class="price" style="margin-bottom:0;">$${product.price}</div>${promoTag}</div><button class="add-btn" onclick="addToCart(${product.id})">＋ 加入訂單</button></div></div>`;
+                div.innerHTML = `<div class="product-img-box" onclick="openImageModal('${product.image}')" title="點擊放大"><img src="${product.image}" style="${product.category === '桌菜類' ? 'object-position: center top;' : ''}" alt="${product.name}" loading="lazy" onerror="this.onerror=null; this.style.visibility='hidden'"></div><div class="card-content"><div><span class="product-cat">${product.category}</span><div class="product-name">${displayName}</div></div><div><div style="display:flex; align-items:center; margin-bottom:15px;"><div class="price" style="margin-bottom:0;">$${product.price}</div>${promoTag}</div><button class="add-btn" onclick="addToCart(${product.id})">＋ 加入訂單</button></div></div>`;
                 productListEl.appendChild(div);
             });
             
