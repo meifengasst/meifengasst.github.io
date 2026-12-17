@@ -422,6 +422,22 @@
         /* 手機版浮動列 */
         .mobile-floating-bar { display: none; position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(0, 0, 0, 0.95); padding: 15px 20px; box-shadow: 0 -5px 15px rgba(0,0,0,0.2); z-index: 9999; justify-content: space-between; align-items: center; box-sizing: border-box; transform: translateY(100%); transition: transform 0.3s ease-out; backdrop-filter: blur(10px); border-top: 1px solid #FFD700; }
         .mobile-floating-bar.show { transform: translateY(0); }
+        /* 📱 手機版：浮動列上的「點餐單」按鈕與彈出式點餐單 */
+        .float-cart-btn { display: flex; align-items: center; gap: 6px; background: rgba(255,215,0,0.12); color: #FFD700; border: 1.5px solid #FFD700; border-radius: 50px; padding: 8px 14px; font-size: 1.05em; font-weight: bold; cursor: pointer; white-space: nowrap; }
+        .float-cart-badge { background: #d63031; color: #fff; border-radius: 10px; padding: 0 8px; font-size: 0.85em; min-width: 22px; text-align: center; }
+        .mobile-floating-bar .float-total { font-size: 1.15em; }
+        #cartSheetBackdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 1049; }
+        .cart-sheet-close { display: none; }
+        .add-toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%) translateY(20px); background: rgba(30,30,30,0.95); color: #fff; padding: 10px 18px; border-radius: 30px; font-size: 0.95rem; z-index: 10001; opacity: 0; transition: all 0.25s ease; pointer-events: none; border: 1px solid #FFD700; max-width: 86vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .add-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        @media (max-width: 1024px) {
+            body.cart-sheet-open { overflow: hidden; }
+            body.cart-sheet-open #cartSheetBackdrop { display: block; }
+            .cart-section.sheet-open { position: fixed !important; left: 0; right: 0; bottom: 0; top: auto; width: 100% !important; max-height: 82vh !important; overflow-y: auto; -webkit-overflow-scrolling: touch; z-index: 1050; margin: 0 !important; border-radius: 18px 18px 0 0 !important; padding: 0 18px 100px 18px !important; box-sizing: border-box; animation: sheetUp 0.25s ease-out; }
+            .cart-section.sheet-open .cart-sheet-close { display: flex; position: sticky; top: 0; z-index: 2; justify-content: space-between; align-items: center; background: #8E1E20; color: #FFD700; margin: 0 -18px 15px -18px; padding: 12px 18px; font-weight: bold; font-size: 1.05rem; border-radius: 16px 16px 0 0; }
+            .cart-sheet-close button { background: #FFD700; color: #8E1E20; border: none; border-radius: 20px; padding: 6px 16px; font-weight: bold; font-size: 1rem; cursor: pointer; }
+        }
+        @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
         .float-total { color: #FFD700; font-size: 1.3em; font-weight: bold; font-family: 'Noto Serif TC', serif; }
         .float-btn { background: linear-gradient(135deg, #2D6A4F 0%, #40916C 100%); color: white; border: none; padding: 10px 25px; border-radius: 50px; font-weight: bold; font-size: 1.1em; cursor: pointer; }
 
@@ -971,6 +987,7 @@
         <div class="product-list" id="productList"></div>
         
         <div class="cart-section" id="cartSection">
+            <div class="cart-sheet-close"><span>📋 您的點餐單</span><button type="button" onclick="closeCartSheet()">繼續點菜 ✕</button></div>
             <div class="shipping-progress-container" id="shippingProgressBox">
                 <div style="margin-bottom: 15px;">
                     <div class="progress-text">
@@ -1062,8 +1079,11 @@
         </div>
     </div>
 
+    <div id="cartSheetBackdrop" onclick="closeCartSheet()"></div>
+    <div id="addToast" class="add-toast"></div>
     <div class="mobile-floating-bar" id="floatBar">
-        <div class="float-total">總計: $<span id="floatTotal">0</span></div>
+        <button type="button" class="float-cart-btn" onclick="toggleCartSheet()">🛒 點餐單 <span class="float-cart-badge" id="floatCount">0</span></button>
+        <div class="float-total">$<span id="floatTotal">0</span></div>
         <button class="float-btn" onclick="openCheckoutForm()">去結帳 ➔</button>
     </div>
 
@@ -1182,8 +1202,8 @@
         let products = [
             // 🧨 春節限定先隱藏：明年過年只要把最前面的 // 刪除，就會自動重新上架囉！
             { id: 38, name: "幸福團圓 3800 桌菜組 (約6人份)", price: 3800, category: "桌菜類", image: "3800.webp" },
-           // 這是平常也有賣的 5500，保留不動它：
-            { id: 40, name: "經典傳承 5500 桌菜組 (約10人份)", price: 5500, category: "桌菜類", image: "5500.webp" },
+           // 5500 暫時隱藏：要重新上架就把下一行最前面的 // 刪除（後台「商品」工作表的「上架」也要改回「是」）
+            // { id: 40, name: "經典傳承 5500 桌菜組 (約10人份)", price: 5500, category: "桌菜類", image: "5500.webp" },
            // 🧨 春節限定先隱藏：
             { id: 37, name: "富貴吉祥 6600 桌菜組 (約10人份)", price: 6600, category: "桌菜類", image: "6600.webp" },
             { id: 1, name: "櫻花蝦米糕", price: 450, category: "飯類", image: "rice.webp" },
@@ -1547,15 +1567,41 @@ if (filterCat === '全部') {
         function closeImageModal() { document.getElementById("imageModal").style.display = "none"; }
         
         function openCheckoutForm() {
+            closeCartSheet();
             if (cart.length === 0) { Swal.fire({ icon: 'warning', title: '購物車是空的', text: '客官，先點幾道菜吧！', confirmButtonColor: '#8E1E20' }); return; }
             document.getElementById("checkoutModal").style.display = "flex"; updateAddressInput(); updatePaymentInput(); calculateFinalTotal(); 
         }
         function closeCheckoutForm() { document.getElementById("checkoutModal").style.display = "none"; }
 
+        // 📱 手機版彈出式點餐單
+        function isMobileLayout() { return window.matchMedia('(max-width: 1024px)').matches; }
+        function openCartSheet() {
+            const sec = document.getElementById('cartSection'); if (!sec || !isMobileLayout()) return;
+            sec.classList.add('sheet-open'); document.body.classList.add('cart-sheet-open'); sec.scrollTop = 0;
+            const t = document.getElementById('addToast'); if (t) t.classList.remove('show');
+        }
+        function closeCartSheet() {
+            const sec = document.getElementById('cartSection'); if (sec) sec.classList.remove('sheet-open');
+            document.body.classList.remove('cart-sheet-open');
+        }
+        function toggleCartSheet() {
+            const sec = document.getElementById('cartSection');
+            if (sec && sec.classList.contains('sheet-open')) closeCartSheet(); else openCartSheet();
+        }
+        window.addEventListener('resize', () => { if (!isMobileLayout()) closeCartSheet(); });
+        let addToastTimer = null;
+        function showAddToast(product) {
+            const el = document.getElementById('addToast'); if (!el || !product || !isMobileLayout()) return;
+            const item = cart.find(i => i.id === product.id);
+            el.textContent = `✅ 已加入：${product.name}（${item ? item.quantity : 1} 份）`;
+            el.classList.add('show'); clearTimeout(addToastTimer);
+            addToastTimer = setTimeout(() => el.classList.remove('show'), 1600);
+        }
+
         function addToCart(id) {
             const product = products.find(p => p.id === id); const existingItem = cart.find(item => item.id === id);
             if (existingItem) { existingItem.quantity += 1; } else { cart.push({ ...product, quantity: 1 }); }
-            saveCart(); renderCart();
+            saveCart(); renderCart(); showAddToast(product);
             const cartSection = document.getElementById('cartSection'); const floatBar = document.getElementById('floatBar');
             if(cartSection) { cartSection.classList.remove('cart-animate'); void cartSection.offsetWidth; cartSection.classList.add('cart-animate'); }
             if(floatBar && floatBar.style.display !== 'none') { floatBar.classList.remove('cart-animate'); void floatBar.offsetWidth; floatBar.classList.add('cart-animate'); }
@@ -1650,6 +1696,7 @@ let total = 0; let count = 0;
             if(totalEl) totalEl.innerText = total; 
             if(countEl) countEl.innerText = count;
             if(floatTotal) floatTotal.innerText = total;
+            const floatCountEl = document.getElementById("floatCount"); if (floatCountEl) floatCountEl.innerText = count;
 
             const free711 = shopSettings.ship711Free, freeCat = shopSettings.shipCatFree;
             let progress711 = (total / free711) * 100; if (progress711 > 100) progress711 = 100;
