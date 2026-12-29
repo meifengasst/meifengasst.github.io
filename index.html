@@ -426,6 +426,10 @@
         .float-cart-btn { display: flex; align-items: center; gap: 6px; background: rgba(255,215,0,0.12); color: #FFD700; border: 1.5px solid #FFD700; border-radius: 50px; padding: 8px 14px; font-size: 1.05em; font-weight: bold; cursor: pointer; white-space: nowrap; }
         .float-cart-badge { background: #d63031; color: #fff; border-radius: 10px; padding: 0 8px; font-size: 0.85em; min-width: 22px; text-align: center; }
         .mobile-floating-bar .float-total { font-size: 1.15em; }
+        .site-footer { text-align: center; padding: 22px 15px 26px; margin-top: 30px; background: rgba(90,10,14,0.92); color: #F6E3B4; font-size: 0.95rem; line-height: 1.9; letter-spacing: 0.5px; }
+        .site-footer strong { color: #FFD700; }
+        .site-footer .fi { display: inline-block; margin: 0 14px; white-space: nowrap; }
+        .site-footer a { color: #FFD700; text-decoration: none; }
         #cartSheetBackdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 1049; }
         .cart-sheet-close { display: none; }
         .add-toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%) translateY(20px); background: rgba(30,30,30,0.95); color: #fff; padding: 10px 18px; border-radius: 30px; font-size: 0.95rem; z-index: 10001; opacity: 0; transition: all 0.25s ease; pointer-events: none; border: 1px solid #FFD700; max-width: 86vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -877,6 +881,7 @@
             <button class="cat-btn" onclick="filterCategory('海鮮類')">海鮮類</button>
             <button class="cat-btn" onclick="filterCategory('蔬菜類')">蔬菜類</button>
             <button class="cat-btn" onclick="filterCategory('甜點類')">甜點類</button>
+            <button class="cat-btn" onclick="filterCategory('醬料伴手禮')">醬料伴手禮</button>
         </div>
     </div>
 
@@ -1079,6 +1084,11 @@
         </div>
     </div>
 
+    <footer class="site-footer">
+        <span class="fi">營業人名稱：<strong>美鳳的家</strong></span>
+        <span class="fi">統一編號：<strong>72466723</strong></span>
+        <span class="fi">訂購專線：<a href="tel:037833931">037-833931</a></span>
+    </footer>
     <div id="cartSheetBackdrop" onclick="closeCartSheet()"></div>
     <div id="addToast" class="add-toast"></div>
     <div class="mobile-floating-bar" id="floatBar">
@@ -1244,7 +1254,8 @@
             { id: 36, name: "黑糖糕", price: 70, category: "甜點類", image: "sweet2.webp" },
             { id: 41, name: "九讚頭柿餅 (至少6顆 視大小顆)", price: 240, category: "甜點類", image: "sweet4.webp", promo: true },
             { id: 42, name: "九讚頭柑餅 (3顆+茶包)", price: 240, category: "甜點類", image: "sweet5.webp", promo: true },
-            { id: 39, name: "紅麴養生飯 (600g)", price: 250, category: "飯類", image: "red_rice.webp", pickupOnly: true }
+            { id: 39, name: "紅麴養生飯 (600g)", price: 250, category: "飯類", image: "red_rice.webp", pickupOnly: true },
+            { id: 43, name: "雞油蔥酥 (常溫寄送)", price: 200, category: "醬料伴手禮", image: "chicken-scallion-oil.webp" }
         ];
 
         let cart = [];
