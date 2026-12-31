@@ -1510,6 +1510,18 @@
 
         function saveCart() { localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart)); }
 
+        // 🎁 組合優惠（例：黑糖糕 1個$70、3個$200）。要改優惠只改這裡，後台 Code.gs 的 BUNDLE_DEALS 也要一起改
+        const BUNDLE_DEALS = [ { name: '黑糖糕', size: 3, price: 200 } ];
+        function bundleDiscounts(items) {
+            const out = [];
+            BUNDLE_DEALS.forEach(b => {
+                const it = items.find(i => i.name === b.name); if (!it) return;
+                const sets = Math.floor(it.quantity / b.size);
+                const d = sets * (it.price * b.size - b.price);
+                if (sets > 0 && d > 0) out.push({ name: b.name, size: b.size, price: b.price, sets, discount: d });
+            });
+            return out;
+        }
         function renderProducts(filterCat) {
             const productListEl = document.getElementById("productList"); 
             if(!productListEl) return;
@@ -1531,7 +1543,10 @@ if (filterCat === '全部') {
                 
 // 🔥 判斷標籤內容：有促銷的顯示促銷，沒促銷的顯示質感靜態小徽章
                 let promoTag = "";
-                if (product.promo) {
+                const bdeal = BUNDLE_DEALS.find(b => b.name === product.name);
+                if (bdeal) {
+                    promoTag = `<div style="color: #fff; background: #d63031; padding: 3px 9px; border-radius: 4px; font-size: 0.72em; font-weight: bold; display: inline-block; margin-left: 10px; vertical-align: middle; letter-spacing: 1px;">🎁 ${bdeal.size}個 $${bdeal.price}</div>`;
+                } else if (product.promo) {
                     promoTag = `<div style="color: #8E1E20; border: 1px solid #D4AF37; padding: 2px 8px; border-radius: 4px; font-size: 0.7em; font-weight: bold; background: #fffdf9; box-shadow: 1px 1px 3px rgba(0,0,0,0.1); display: inline-block; margin-left: 10px; vertical-align: middle; letter-spacing: 1px;">🎁 柿餅/柑餅可任意混搭 買五送一</div>`;
                 } else if (product.category === "桌菜類") {
                     promoTag = `<div style="color: #4A4A4A; border: 1px solid #ccc; padding: 2px 8px; border-radius: 4px; font-size: 0.6em; font-weight: bold; background: #f9f9f9; display: inline-block; margin-left: 10px; vertical-align: middle; letter-spacing: 1px;">👨‍👩‍👧‍👦 聚餐首選</div>`;
@@ -1702,6 +1717,22 @@ let total = 0; let count = 0;
                         <div style="width: 24px; margin-left:10px;"></div> `;
                     cartItemsEl.appendChild(discountEl);
                 }
+                bundleDiscounts(cart).forEach(bd => {
+                    total -= bd.discount;
+                    const el = document.createElement("div");
+                    el.className = "cart-item";
+                    el.style.cssText = "background-color:#fff0f0; padding:12px; border-radius:8px; border:2px dashed #d63031;";
+                    el.innerHTML = `
+                        <div style="flex-grow:1; display:flex; justify-content:space-between; align-items:center;">
+                            <div style="text-align: left; color: #d63031;">
+                                <div style="font-weight:bold; font-size:1.05em; word-break: keep-all;">🎁 ${bd.name} ${bd.size}個 $${bd.price}</div>
+                                <div style="font-size:0.85em; margin-top:3px; color: #8E1E20;">已為您折抵 ${bd.sets} 組優惠</div>
+                            </div>
+                            <div style="font-weight:900; color:#d63031; font-size:1.2em; text-align: right; white-space: nowrap; margin-left: 10px;">-$${bd.discount}</div>
+                        </div>
+                        <div style="width: 24px; margin-left:10px;"></div>`;
+                    cartItemsEl.appendChild(el);
+                });
             }
 
             if(totalEl) totalEl.innerText = total; 
@@ -1832,6 +1863,9 @@ let orderDetails = "🛒 購買清單：\n";
                 let promoDiscount = promoSets * shopSettings.promoDiscount;
                 orderDetails += `🎁 [促銷折抵]柿柑餅任選優惠 x ${promoSets} = $-${promoDiscount}\n`;
             }
+            bundleDiscounts(cart).forEach(bd => {
+                orderDetails += `🎁 [促銷折抵]${bd.name} ${bd.size}個$${bd.price} x ${bd.sets} = $-${bd.discount}\n`;
+            });
 
             orderDetails += `------------------\n`;            
             if(note && note.trim() !== "") { orderDetails += `📝 備註：${note}\n------------------\n`; }
